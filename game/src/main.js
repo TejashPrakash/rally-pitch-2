@@ -209,7 +209,7 @@ function stageMatch(mode) {
       match.pause = 0;
       break;
 
-    case 'play':
+    case 'play': {
       // Underway, midfield set piece
       match.clock = 74;
       match.state = 'playing';
@@ -221,8 +221,9 @@ function stageMatch(mode) {
         match.ball.reset(human.x + 15, human.y);
       }
       break;
+    }
 
-    case 'goal':
+    case 'goal': {
       // Goal just scored
       match.state = 'goal';
       match.pause = CONFIG.goalPause;
@@ -233,8 +234,9 @@ function stageMatch(mode) {
       commentaryLine = commentaryFor('goal', 0);
       match.commentary = commentaryLine;
       break;
+    }
 
-    case 'fulltime':
+    case 'fulltime': {
       // End of match
       match.half = 2;
       match.clock = CONFIG.halfSeconds - 1;
@@ -246,6 +248,134 @@ function stageMatch(mode) {
       commentaryLine = commentaryFor('fullTime', 0);
       match.commentary = commentaryLine;
       break;
+    }
+
+    case 'attack': {
+      // Live attacking moment: 1:47 of second half, 1-1
+      match.half = 2;
+      match.clock = 107;
+      match.state = 'playing';
+      match.pause = 0;
+      match.score = { home: 1, away: 1 };
+      match.excitement = 0.3;
+      match.commentary = 'Valentine drives into the box, the shot is on';
+
+      // Exact positions as specified
+      const human = match.players.find(p => p.human); // home index 3
+      if (human) {
+        human.x = 930;
+        human.y = 432;
+        human.vx = 0;
+        human.vy = 0;
+        human.facing = 0;
+      }
+
+      // Ball just in front of human's right foot, pinned to his position
+      if (human) {
+        match.ball.reset(human.x + 18, human.y);
+      } else {
+        match.ball.reset(948, 432);
+      }
+      match.ball.vx = 0;
+      match.ball.vy = 0;
+      match.ball.z = 0;
+      match.ball.vz = 0;
+
+      // Away keeper at x 1148 y 412
+      const awayGk = match.players.find(p => p.team === 'away' && p.role === 'GK');
+      if (awayGk) {
+        awayGk.x = 1148;
+        awayGk.y = 412;
+        awayGk.vx = 0;
+        awayGk.vy = 0;
+        awayGk.facing = Math.PI;
+      }
+
+      // Away defender 0 at x 996 y 430
+      const awayDef0 = match.players.find(p => p.team === 'away' && p.index === 0);
+      if (awayDef0) {
+        awayDef0.x = 996;
+        awayDef0.y = 430;
+        awayDef0.vx = 0;
+        awayDef0.vy = 0;
+        awayDef0.facing = Math.PI;
+      }
+
+      // Away defender 1 at x 880 y 398
+      const awayDef1 = match.players.find(p => p.team === 'away' && p.index === 1);
+      if (awayDef1) {
+        awayDef1.x = 880;
+        awayDef1.y = 398;
+        awayDef1.vx = 0;
+        awayDef1.vy = 0;
+        awayDef1.facing = Math.PI;
+      }
+
+      // Away midfielder 2 at x 720 y 300
+      const awayMid2 = match.players.find(p => p.team === 'away' && p.index === 2);
+      if (awayMid2) {
+        awayMid2.x = 720;
+        awayMid2.y = 300;
+        awayMid2.vx = 0;
+        awayMid2.vy = 0;
+        awayMid2.facing = Math.PI;
+      }
+
+      // Away midfielder 3 at x 760 y 520
+      const awayMid3 = match.players.find(p => p.team === 'away' && p.index === 3);
+      if (awayMid3) {
+        awayMid3.x = 760;
+        awayMid3.y = 520;
+        awayMid3.vx = 0;
+        awayMid3.vy = 0;
+        awayMid3.facing = Math.PI;
+      }
+
+      // Home striker 4 at x 1016 y 372
+      const homeStriker = match.players.find(p => p.team === 'home' && p.index === 4);
+      if (homeStriker) {
+        homeStriker.x = 1016;
+        homeStriker.y = 372;
+        homeStriker.vx = 0;
+        homeStriker.vy = 0;
+        homeStriker.facing = 0;
+      }
+
+      // Home defender 1 at x 560 y 320
+      const homeDef1 = match.players.find(p => p.team === 'home' && p.index === 1);
+      if (homeDef1) {
+        homeDef1.x = 560;
+        homeDef1.y = 320;
+        homeDef1.vx = 0;
+        homeDef1.vy = 0;
+        homeDef1.facing = 0;
+      }
+
+      // Home defender 2 at x 540 y 540
+      const homeDef2 = match.players.find(p => p.team === 'home' && p.index === 2);
+      if (homeDef2) {
+        homeDef2.x = 540;
+        homeDef2.y = 540;
+        homeDef2.vx = 0;
+        homeDef2.vy = 0;
+        homeDef2.facing = 0;
+      }
+
+      // Home keeper 0 at x 168 y 408
+      const homeGk = match.players.find(p => p.team === 'home' && p.index === 0);
+      if (homeGk) {
+        homeGk.x = 168;
+        homeGk.y = 408;
+        homeGk.vx = 0;
+        homeGk.vy = 0;
+        homeGk.facing = 0;
+      }
+
+      // Push shot event so commentary ticker reads a shot line
+      match.events.push({ type: 'shot', team: 'home' });
+
+      break;
+    }
   }
 }
 
